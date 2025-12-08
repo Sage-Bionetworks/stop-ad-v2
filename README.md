@@ -69,15 +69,97 @@ The application integrates with Synapse OAuth for authentication, ensuring that:
 
 ## Installation
 
-*Installation and setup instructions will be added as the development progresses.*
+```
+npm install @angular/material @angular/cdk
+npm install chart.js ng2-charts  # Optional, for charts
+```
+
+## Migration Status
+
+### ✅ Completed Features
+
+**View Summarized Scores Tab** - Fully migrated from R Shiny
+- ✅ Submission selection dropdown
+- ✅ Overall score display with metadata
+- ✅ Expandable section scores
+- ✅ Variable-level score breakdowns
+- ✅ Reviewer score details
+- ✅ Color-coded score visualization (traffic light system)
+- ✅ CSV export functionality
+- ✅ Responsive design for mobile/desktop
+- ✅ Comprehensive error handling
+- ✅ Loading states and feedback
+
+### 📋 Architecture
+
+**Frontend (Angular):**
+- Component-based architecture with Angular Material
+- RxJS for reactive state management
+- HTTP client for API communication
+- Type-safe models with TypeScript interfaces
+
+**Backend (To Be Implemented):**
+- REST API following specification in `BACKEND_API_SPEC.md`
+- Synapse Python client integration
+- OAuth authentication
+- Geometric mean calculations matching R implementation
+- Clinical multiplier application
+
+### 📖 Documentation
+
+- **[MIGRATION_GUIDE.md](MIGRATION_GUIDE.md)** - Comprehensive migration documentation
+- **[BACKEND_API_SPEC.md](BACKEND_API_SPEC.md)** - Complete API specification
+- **[SETUP.md](SETUP.md)** - Setup and installation guide
 
 ## Development
 
-*Development setup and contribution guidelines will be added in future updates.*
+### Quick Start
+
+1. **Install dependencies:**
+```bash
+npm install
+```
+
+2. **Configure environment:**
+Edit `src/environments/environment.ts` with your backend API URL
+
+3. **Run development server:**
+```bash
+ng serve
+```
+
+4. **Navigate to:** `http://localhost:4200/`
+
+### Project Structure
+```
+src/app/
+├── components/
+│   └── view-scores/          # View Summarized Scores component
+├── models/
+│   └── model.ts              # TypeScript interfaces
+├── services/
+│   └── score.service.ts      # API service layer
+└── app.module.ts             # Main module configuration
+```
+
+For detailed setup instructions, see [SETUP.md](SETUP.md).
 
 ## Deployment
 
-*Deployment instructions and environment configuration details will be provided once finalized.*
+### Build for Production
+```bash
+ng build --configuration production
+```
+
+Output will be in `dist/` directory, ready for static hosting on:
+- AWS S3 + CloudFront
+- Netlify
+- Vercel
+- GitHub Pages
+- Any static file server
+
+### Backend Deployment
+The backend API must be deployed separately. See [BACKEND_API_SPEC.md](BACKEND_API_SPEC.md) for implementation requirements.
 
 ---
 

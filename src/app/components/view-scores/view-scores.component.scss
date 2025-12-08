@@ -199,24 +199,29 @@
     }
   }
   
-  // Score color classes
+  // Score color classes (traffic light system)
   .high-score {
-    background-color: #4caf50;
+    background-color: #4caf50; // Green - Strong candidate
     color: white;
   }
   
   .medium-score {
-    background-color: #ff9800;
+    background-color: #ff9800; // Orange - Promising candidate
     color: white;
   }
   
   .low-score {
-    background-color: #ff5722;
+    background-color: #ff5722; // Light red - Needs improvement
     color: white;
   }
   
   .very-low-score {
-    background-color: #f44336;
+    background-color: #f44336; // Red - Not recommended
+    color: white;
+  }
+
+  .no-score {
+    background-color: #9e9e9e; // Grey - No score/Not applicable
     color: white;
   }
   
