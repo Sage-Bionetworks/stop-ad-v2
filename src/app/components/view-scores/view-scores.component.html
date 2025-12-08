@@ -21,14 +21,6 @@
     <button mat-stroked-button (click)="refreshData()">Refresh Data</button>
   </div>
 
-  <!-- Search Box -->
-  <div class="search-box">
-    <mat-form-field appearance="outline" class="search-field">
-      <mat-label>Search</mat-label>
-      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="onSearchChange()" placeholder="Search">
-    </mat-form-field>
-  </div>
-
   <!-- Loading Spinner -->
   <div class="loading-container" *ngIf="loading">
     <mat-spinner diameter="50"></mat-spinner>

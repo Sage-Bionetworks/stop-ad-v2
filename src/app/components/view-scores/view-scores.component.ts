@@ -49,7 +49,6 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
   // Display options
   expandedSections: Set<string> = new Set();
   expandedVariables: Set<string> = new Set();
-  searchTerm: string = '';
   filteredSections: SectionScore[] = [];
 
   constructor(private scoreService: ScoreService) {}
@@ -149,7 +148,6 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
           
           this.summarizedScore = scores;
           this.filteredSections = scores.sectionScores || [];
-          this.applySearch();
         },
         error: (err) => {
           this.error = err.message || 'Failed to load scores. The submission may not have any reviews yet.';
@@ -187,54 +185,6 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
     // Show more precision for very small numbers
     if (score < 0.01) return score.toFixed(6);
     return score.toFixed(2);
-  }
-
-  /**
-   * Apply search filter to sections
-   */
-  applySearch(): void {
-    if (!this.summarizedScore) {
-      this.filteredSections = [];
-      return;
-    }
-
-    if (!this.searchTerm || this.searchTerm.trim() === '') {
-      this.filteredSections = this.summarizedScore.sectionScores;
-      return;
-    }
-
-    const term = this.searchTerm.toLowerCase();
-    this.filteredSections = this.summarizedScore.sectionScores.filter(section => {
-      // Search in section name
-      if (section.sectionDisplayName.toLowerCase().includes(term)) {
-        return true;
-      }
-      
-      // Search in scorer names
-      if (section.allScorers.some(scorer => scorer.toLowerCase().includes(term))) {
-        return true;
-      }
-      
-      // Search in variable details
-      if (section.variableScores.some(v => 
-        v.variableDisplayName.toLowerCase().includes(term) ||
-        v.reviewerScores?.some(rs => 
-          rs.reviewerName.toLowerCase().includes(term) ||
-          rs.comments?.toLowerCase().includes(term)
-        )
-      )) {
-        return true;
-      }
-      
-      return false;
-    });
-  }
-
-  /**
-   * Handle search input change
-   */
-  onSearchChange(): void {
-    this.applySearch();
   }
 
   /**
