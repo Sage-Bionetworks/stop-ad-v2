@@ -1,162 +1,133 @@
 <div class="view-scores-container">
-    <!-- Header -->
-    <div class="scores-header">
-      <h2>View Summarized Scores</h2>
-      
-      <!-- Submission Selector -->
-      <div class="submission-selector">
-        <mat-form-field appearance="outline">
-          <mat-label>Select Submission</mat-label>
+  <!-- Top Section: Left Controls and Overall Scores -->
+  <div class="top-section">
+    <!-- Left Side: Header and Buttons -->
+    <div class="left-controls">
+      <!-- Header Section -->
+      <div class="header-section">
+        <label class="section-label">Select submission</label>
+        <mat-form-field appearance="outline" class="submission-dropdown">
           <mat-select 
             [(value)]="selectedSubmissionId" 
-            (selectionChange)="onSubmissionSelect($event.value)">
+            (selectionChange)="onSubmissionSelect($event.value)"
+            placeholder="Select a submission">
             <mat-option *ngFor="let submission of submissions" [value]="submission.submissionId">
-              {{ submission.submissionName }} ({{ submission.submissionDate | date:'short' }})
+              {{ submission.submissionName }}
             </mat-option>
           </mat-select>
         </mat-form-field>
       </div>
-  
-      <!-- Action Buttons -->
-      <div class="action-buttons" *ngIf="summarizedScore">
-        <button mat-stroked-button (click)="expandAll()">
-          <mat-icon>unfold_more</mat-icon> Expand All
-        </button>
-        <button mat-stroked-button (click)="collapseAll()">
-          <mat-icon>unfold_less</mat-icon> Collapse All
-        </button>
-        <button mat-raised-button color="primary" (click)="downloadCSV()">
-          <mat-icon>download</mat-icon> Download CSV
-        </button>
+
+      <!-- Action Buttons Row -->
+      <div class="action-buttons-row">
+        <button mat-stroked-button (click)="expandAll()">Expand All</button>
+        <button mat-stroked-button (click)="collapseAll()">Collapse All</button>
+        <button mat-stroked-button (click)="refreshData()">Refresh Data</button>
       </div>
     </div>
-  
-    <!-- Loading Spinner -->
-    <div class="loading-container" *ngIf="loading">
-      <mat-spinner></mat-spinner>
-      <p>Loading scores...</p>
-    </div>
-  
-    <!-- Error Message -->
-    <mat-card class="error-card" *ngIf="error && !loading">
-      <mat-card-content>
-        <mat-icon color="warn">error</mat-icon>
-        <p>{{ error }}</p>
-      </mat-card-content>
-    </mat-card>
-  
-    <!-- Scores Display -->
-    <div class="scores-content" *ngIf="summarizedScore && !loading">
-      
-      <!-- Overall Score Card -->
-      <mat-card class="overall-score-card">
-        <mat-card-header>
-          <mat-card-title>Overall Score</mat-card-title>
-        </mat-card-header>
-        <mat-card-content>
-          <div class="overall-score">
-            <span class="score-value" [ngClass]="getScoreColor(summarizedScore.overallScore)">
-              {{ formatScore(summarizedScore.overallScore) }}
-            </span>
-            <div class="score-metadata">
-              <p><strong>Submission:</strong> {{ summarizedScore.submissionName }}</p>
-              <p><strong>Reviews:</strong> {{ summarizedScore.reviewCount }}</p>
-              <p><strong>Last Reviewed:</strong> {{ summarizedScore.lastReviewed | date:'medium' }}</p>
-            </div>
-          </div>
-        </mat-card-content>
-      </mat-card>
-  
-      <!-- Section Scores -->
-      <div class="sections-container">
-        <mat-card class="section-card" *ngFor="let section of summarizedScore.sectionScores">
-          <mat-card-header (click)="toggleSection(section.sectionName)" class="clickable-header">
-            <mat-card-title>
-              <mat-icon class="expand-icon">
-                {{ isSectionExpanded(section.sectionName) ? 'expand_more' : 'chevron_right' }}
-              </mat-icon>
-              {{ section.sectionDisplayName }}
-              <span class="section-score" [ngClass]="getScoreColor(section.geometricMean)">
-                {{ formatScore(section.geometricMean) }}
-              </span>
-            </mat-card-title>
-          </mat-card-header>
-  
-          <!-- Section Details (Expanded) -->
-          <mat-card-content *ngIf="isSectionExpanded(section.sectionName)">
-            
-            <!-- Reviewer Scores for Section -->
-            <div class="reviewer-scores" *ngIf="showReviewerDetails && section.reviewerScores.length > 0">
-              <h4>Reviewer Scores</h4>
-              <table mat-table [dataSource]="section.reviewerScores" class="reviewer-table">
-                <ng-container matColumnDef="reviewer">
-                  <th mat-header-cell *matHeaderCellDef>Reviewer</th>
-                  <td mat-cell *matCellDef="let reviewer">{{ reviewer.reviewerName }}</td>
-                </ng-container>
-  
-                <ng-container matColumnDef="score">
-                  <th mat-header-cell *matHeaderCellDef>Section Score</th>
-                  <td mat-cell *matCellDef="let reviewer">
-                    <span [ngClass]="getScoreColor(reviewer.geometricMean)">
-                      {{ formatScore(reviewer.geometricMean) }}
-                    </span>
-                  </td>
-                </ng-container>
-  
-                <tr mat-header-row *matHeaderRowDef="['reviewer', 'score']"></tr>
-                <tr mat-row *matRowDef="let row; columns: ['reviewer', 'score'];"></tr>
-              </table>
-            </div>
-  
-            <!-- Variable Scores -->
-            <div class="variables-container">
-              <mat-accordion>
-                <mat-expansion-panel *ngFor="let variable of section.variableScores"
-                                     [expanded]="isVariableExpanded(variable.variableName)"
-                                     (opened)="toggleVariable(variable.variableName)"
-                                     (closed)="toggleVariable(variable.variableName)">
-                  <mat-expansion-panel-header>
-                    <mat-panel-title>
-                      {{ variable.variableDisplayName }}
-                    </mat-panel-title>
-                    <mat-panel-description>
-                      <span class="variable-score" [ngClass]="getScoreColor(variable.geometricMean)">
-                        {{ formatScore(variable.geometricMean) }}
-                      </span>
-                    </mat-panel-description>
-                  </mat-expansion-panel-header>
-  
-                  <!-- Variable Details -->
-                  <div class="variable-details">
-                    <div class="score-summary">
-                      <p><strong>Geometric Mean:</strong> {{ formatScore(variable.geometricMean) }}</p>
-                      <p><strong>Number of Scores:</strong> {{ variable.scores.length }}</p>
-                      <p><strong>All Scores:</strong> {{ variable.scores.join(', ') }}</p>
-                    </div>
-  
-                    <!-- Individual Reviewer Scores -->
-                    <div class="reviewer-variable-scores" *ngIf="variable.reviewerScores.length > 0">
-                      <h5>Reviewer Breakdown</h5>
-                      <mat-chip-list>
-                        <mat-chip *ngFor="let reviewerScore of variable.reviewerScores"
-                                  [ngClass]="getScoreColor(reviewerScore.score)">
-                          {{ reviewerScore.reviewerName }}: {{ reviewerScore.score }}
-                        </mat-chip>
-                      </mat-chip-list>
-                    </div>
-                  </div>
-                </mat-expansion-panel>
-              </mat-accordion>
-            </div>
-          </mat-card-content>
-        </mat-card>
+
+    <!-- Overall Scores Section -->
+    <div class="overall-scores-section" *ngIf="summarizedScore && !loading">
+      <div class="overall-scores-grid">
+        <div class="score-field">
+          <label class="field-label">Calculated Overall Score</label>
+          <input 
+            type="text" 
+            class="score-input" 
+            [value]="summarizedScore.overallScore" 
+            readonly>
+        </div>
+
+        <div class="score-field">
+          <label class="field-label">Reviewed Overall Score</label>
+          <input 
+            type="number" 
+            class="score-input" 
+            [(ngModel)]="summarizedScore.reviewedOverallScore"
+            step="0.01">
+        </div>
+
+        <div class="comment-field">
+          <label class="field-label">Internal Comments (500 character limit)</label>
+          <textarea 
+            class="comment-textarea"
+            [(ngModel)]="summarizedScore.internalComments"
+            maxlength="500"
+            rows="3"></textarea>
+        </div>
+
+        <div class="comment-field">
+          <label class="field-label">External Comments (500 character limit)</label>
+          <textarea 
+            class="comment-textarea"
+            [(ngModel)]="summarizedScore.externalComments"
+            maxlength="500"
+            rows="3"></textarea>
+        </div>
+
+        <div class="submit-button-container">
+          <button mat-raised-button color="primary" (click)="submitReview()">Submit</button>
+        </div>
       </div>
     </div>
-  
-    <!-- No Data Message -->
-    <mat-card *ngIf="!summarizedScore && !loading && !error">
-      <mat-card-content>
-        <p class="no-data">No scores available. Please select a submission.</p>
-      </mat-card-content>
-    </mat-card>
   </div>
+
+  <!-- Loading Spinner -->
+  <div class="loading-container" *ngIf="loading">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Loading scores...</p>
+  </div>
+
+  <!-- Scores Table -->
+  <div class="scores-table-container" *ngIf="!loading">
+    <table class="scores-table">
+      <thead>
+        <tr>
+          <th>Section</th>
+          <th>Gamma</th>
+          <th>Score</th>
+          <th>Scorer(s)</th>
+          <th>Species</th>
+          <th>Comments</th>
+        </tr>
+      </thead>
+      <tbody *ngIf="filteredSections && filteredSections.length > 0">
+        <ng-container *ngFor="let section of filteredSections">
+          <!-- Section Header Row -->
+          <tr class="section-header-row" (click)="toggleSection(section.sectionName)">
+            <td>
+              <span class="expand-icon">{{ isSectionExpanded(section.sectionName) ? '▼' : '▶' }}</span>
+              <strong>{{ section.sectionDisplayName }} ({{ section.itemCount }})</strong>
+            </td>
+            <td>{{ section.gammaValues.join(', ') }}</td>
+            <td>{{ formatScore(section.geometricMean) }}</td>
+            <td>{{ section.allScorers.join(', ') }}</td>
+            <td>N/A</td>
+            <td>
+              <span *ngIf="section.hasComments" class="comments-indicator">...</span>
+            </td>
+          </tr>
+
+          <!-- Expanded Detail Rows -->
+          <ng-container *ngIf="isSectionExpanded(section.sectionName)">
+            <ng-container *ngFor="let variable of section.variableScores">
+              <tr class="detail-row" *ngFor="let reviewerScore of variable.reviewerScores">
+                <td class="indent-cell">{{ variable.variableDisplayName }}</td>
+                <td>{{ variable.gamma || '' }}</td>
+                <td>{{ reviewerScore.score === 0 ? '0' : formatScore(reviewerScore.score) }}</td>
+                <td>{{ reviewerScore.reviewerName }}</td>
+                <td>{{ reviewerScore.species || 'N/A' }}</td>
+                <td>{{ reviewerScore.comments || '' }}</td>
+              </tr>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </tbody>
+      <tbody *ngIf="!filteredSections || filteredSections.length === 0">
+        <tr class="no-data-row">
+          <td colspan="6" class="no-data-cell">No rows found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

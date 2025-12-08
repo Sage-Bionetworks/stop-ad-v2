@@ -1,258 +1,286 @@
 .view-scores-container {
-    padding: 24px;
-    max-width: 1400px;
-    margin: 0 auto;
-  
-    .scores-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 24px;
-      flex-wrap: wrap;
-      gap: 16px;
-  
-      h2 {
-        margin: 0;
-        color: #333;
-      }
-  
-      .submission-selector {
-        min-width: 300px;
-        
-        mat-form-field {
-          width: 100%;
-        }
-      }
-  
-      .action-buttons {
-        display: flex;
-        gap: 12px;
-        
-        button {
-          mat-icon {
-            margin-right: 4px;
-          }
-        }
-      }
-    }
-  
-    .loading-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 48px;
-      
-      p {
-        margin-top: 16px;
-        color: #666;
-      }
-    }
-  
-    .error-card {
-      background-color: #ffebee;
-      margin: 24px 0;
-      
-      mat-card-content {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        
-        mat-icon {
-          font-size: 32px;
-          width: 32px;
-          height: 32px;
-        }
-      }
-    }
-  
-    .scores-content {
-      .overall-score-card {
-        margin-bottom: 24px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-  
-        .overall-score {
-          display: flex;
-          align-items: center;
-          gap: 32px;
-  
-          .score-value {
-            font-size: 72px;
-            font-weight: bold;
-            padding: 16px 32px;
-            border-radius: 8px;
-            background: rgba(255, 255, 255, 0.2);
-          }
-  
-          .score-metadata {
-            flex: 1;
-            
-            p {
-              margin: 8px 0;
-              font-size: 16px;
-            }
-          }
-        }
-      }
-  
-      .sections-container {
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-  
-        .section-card {
-          .clickable-header {
-            cursor: pointer;
-            user-select: none;
-            transition: background-color 0.2s;
-  
-            &:hover {
-              background-color: #f5f5f5;
-            }
-  
-            mat-card-title {
-              display: flex;
-              align-items: center;
-              gap: 8px;
-              font-size: 20px;
-  
-              .expand-icon {
-                transition: transform 0.3s;
-              }
-  
-              .section-score {
-                margin-left: auto;
-                font-size: 24px;
-                font-weight: bold;
-                padding: 4px 16px;
-                border-radius: 4px;
-              }
-            }
-          }
-  
-          mat-card-content {
-            padding-top: 16px;
-  
-            .reviewer-scores {
-              margin-bottom: 24px;
-              
-              h4 {
-                margin-bottom: 12px;
-                color: #666;
-              }
-  
-              .reviewer-table {
-                width: 100%;
-                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-              }
-            }
-  
-            .variables-container {
-              mat-accordion {
-                .variable-score {
-                  font-weight: bold;
-                  padding: 2px 12px;
-                  border-radius: 4px;
-                  margin-left: 8px;
-                }
-  
-                .variable-details {
-                  padding: 16px 0;
-  
-                  .score-summary {
-                    margin-bottom: 16px;
-                    padding: 12px;
-                    background-color: #f9f9f9;
-                    border-radius: 4px;
-  
-                    p {
-                      margin: 6px 0;
-                    }
-                  }
-  
-                  .reviewer-variable-scores {
-                    h5 {
-                      margin-bottom: 12px;
-                      color: #666;
-                    }
-  
-                    mat-chip-list {
-                      mat-chip {
-                        margin: 4px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  
-    .no-data {
-      text-align: center;
-      padding: 48px;
-      color: #999;
-      font-size: 18px;
-    }
-  }
-  
-  // Score color classes (traffic light system)
-  .high-score {
-    background-color: #4caf50; // Green - Strong candidate
-    color: white;
-  }
-  
-  .medium-score {
-    background-color: #ff9800; // Orange - Promising candidate
-    color: white;
-  }
-  
-  .low-score {
-    background-color: #ff5722; // Light red - Needs improvement
-    color: white;
-  }
-  
-  .very-low-score {
-    background-color: #f44336; // Red - Not recommended
-    color: white;
-  }
+  padding: 20px;
+  max-width: 1600px;
+  margin: 0 auto;
+}
 
-  .no-score {
-    background-color: #9e9e9e; // Grey - No score/Not applicable
-    color: white;
+/* Top Section - Left Controls and Overall Scores */
+.top-section {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+
+/* Left Side Controls */
+.left-controls {
+  flex: 0 0 calc(40% - 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Header Section */
+.header-section {
+  .section-label {
+    display: block;
+    font-weight: 500;
+    margin-bottom: 8px;
+    color: #333;
   }
   
-  // Responsive design
-  @media (max-width: 768px) {
-    .view-scores-container {
-      padding: 16px;
+  .submission-dropdown {
+    width: 100%;
+    max-width: 600px;
+  }
+}
+
+/* Action Buttons Row */
+.action-buttons-row {
+  display: flex;
+  gap: 10px;
   
-      .scores-header {
-        flex-direction: column;
-        align-items: stretch;
+  button {
+    padding: 8px 16px;
+  }
+}
+
+/* Overall Scores Section (moved to top right) */
+.overall-scores-section {
+  flex: 1;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 4px;
+}
+
+/* Search Box */
+.search-box {
+  margin-bottom: 20px;
   
-        .submission-selector,
-        .action-buttons {
-          width: 100%;
-        }
+  .search-field {
+    width: 100%;
+    max-width: 400px;
+  }
+}
+
+/* Loading Container */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
   
-        .action-buttons {
-          flex-direction: column;
-        }
+  p {
+    margin-top: 16px;
+    color: #666;
+  }
+}
+
+/* Scores Table */
+.scores-table-container {
+  overflow-x: auto;
+  margin-bottom: 30px;
+}
+
+.scores-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  
+  thead {
+    background-color: #f5f5f5;
+    
+    th {
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      color: #333;
+      border-bottom: 2px solid #ddd;
+      white-space: nowrap;
+    }
+  }
+  
+  tbody {
+    tr {
+      border-bottom: 1px solid #eee;
+      
+      &:hover {
+        background-color: #f9f9f9;
       }
-  
-      .overall-score-card {
-        .overall-score {
-          flex-direction: column;
-          text-align: center;
-  
-          .score-value {
-            font-size: 48px !important;
-          }
-        }
+      
+      td {
+        padding: 10px 12px;
+        vertical-align: top;
+      }
+    }
+    
+    .section-header-row {
+      background-color: #fafafa;
+      cursor: pointer;
+      font-weight: 500;
+      
+      &:hover {
+        background-color: #f0f0f0;
+      }
+      
+      .expand-icon {
+        display: inline-block;
+        margin-right: 8px;
+        font-size: 12px;
+        color: #666;
+        width: 16px;
+      }
+    }
+    
+    .detail-row {
+      background-color: #fff;
+      
+      .indent-cell {
+        width: 30px;
+        padding-left: 30px;
+      }
+    }
+    
+    .no-data-row {
+      .no-data-cell {
+        text-align: center;
+        padding: 40px;
+        color: #999;
+        font-style: italic;
       }
     }
   }
+  
+  .comments-indicator {
+    color: #666;
+    cursor: pointer;
+    font-weight: bold;
+  }
+}
+
+.overall-scores-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  
+  .score-field {
+    display: flex;
+    flex-direction: column;
+    
+    .field-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    
+    .score-input {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      background-color: #f9f9f9;
+      
+      &[readonly] {
+        background-color: #f5f5f5;
+        cursor: not-allowed;
+      }
+      
+      &:not([readonly]):focus {
+        outline: none;
+        border-color: #3f51b5;
+        background-color: white;
+      }
+    }
+  }
+  
+  .comment-field {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    
+    .field-label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+    }
+    
+    .comment-textarea {
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      resize: vertical;
+      min-height: 60px;
+      
+      &:focus {
+        outline: none;
+        border-color: #3f51b5;
+      }
+    }
+  }
+  
+  .submit-button-container {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: flex-start;
+    
+    button {
+      padding: 10px 32px;
+      font-size: 14px;
+    }
+  }
+}
+
+/* Responsive adjustments */
+@media (max-width: 1200px) {
+  .top-section {
+    flex-direction: column;
+  }
+  
+  .left-controls {
+    width: 100%;
+  }
+  
+  .header-section {
+    .submission-dropdown {
+      max-width: 100%;
+    }
+  }
+  
+  .overall-scores-section {
+    width: 100%;
+  }
+  
+  .scores-table {
+    font-size: 14px;
+    
+    thead th,
+    tbody td {
+      padding: 8px;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .overall-scores-grid {
+    grid-template-columns: 1fr;
+    
+    .score-field,
+    .comment-field,
+    .submit-button-container {
+      grid-column: 1;
+    }
+  }
+  
+  .action-buttons-row {
+    flex-direction: column;
+    
+    button {
+      width: 100%;
+    }
+  }
+}

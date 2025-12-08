@@ -48,10 +48,14 @@ export interface SummarizedScore {
   reviewCount: number;
   lastReviewed: Date;
   clinicalMultiplier?: number; // Applied to final score calculation
+  // Fields for review/edit
+  reviewedOverallScore?: number;
+  internalComments?: string;
+  externalComments?: string;
 }
 
 /**
- * Scores aggregated by section
+ * Scores aggregated by section (for table display matching RShiny)
  */
 export interface SectionScore {
   sectionName: string;
@@ -60,6 +64,11 @@ export interface SectionScore {
   variableScores: VariableScore[];
   reviewerScores: ReviewerSectionScore[];
   weight?: number; // Section weight in overall calculation
+  // For table display
+  gammaValues: number[]; // Array of gamma/weight values for variables in this section
+  allScorers: string[]; // List of all scorer names for this section
+  hasComments: boolean;
+  itemCount: number; // Number of variable-scorer combinations
 }
 
 /**
@@ -72,15 +81,19 @@ export interface VariableScore {
   scores: number[];
   reviewerScores: ReviewerScore[];
   weight?: number; // Variable weight in section calculation
+  gamma?: number; // Gamma/weight value for this variable
 }
 
 /**
- * Individual reviewer's score for a variable
+ * Individual reviewer's score for a variable (used for detail rows)
  */
 export interface ReviewerScore {
   reviewerId: string;
   reviewerName: string;
   score: number;
+  comments?: string;
+  species?: string;
+  gamma?: number; // Weight for this specific variable
 }
 
 /**
@@ -90,6 +103,22 @@ export interface ReviewerSectionScore {
   reviewerId: string;
   reviewerName: string;
   geometricMean: number;
+}
+
+/**
+ * Individual section/step score entry from secTable
+ * Represents one scorer's score for one step/variable
+ */
+export interface SectionScoreEntry {
+  formDataId: string;
+  submission: string;
+  step: string; // Variable/step name
+  scorer: string; // Reviewer ID
+  scorerName?: string; // Reviewer display name
+  score: number;
+  comments?: string;
+  species?: string;
+  gamma?: number; // Weight from lookup table
 }
 
 /**

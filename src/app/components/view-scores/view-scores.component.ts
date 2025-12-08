@@ -49,11 +49,7 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
   // Display options
   expandedSections: Set<string> = new Set();
   expandedVariables: Set<string> = new Set();
-  showReviewerDetails = false;
-  
-  // Table display columns
-  displayedSectionColumns: string[] = ['sectionName', 'geometricMean', 'actions'];
-  displayedVariableColumns: string[] = ['variableName', 'geometricMean', 'scores', 'actions'];
+  filteredSections: SectionScore[] = [];
 
   constructor(private scoreService: ScoreService) {}
 
@@ -141,6 +137,7 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
           if (!scores) {
             this.error = 'No scores found for this submission';
             this.summarizedScore = null;
+            this.filteredSections = [];
             return;
           }
           
@@ -150,10 +147,12 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
           }
           
           this.summarizedScore = scores;
+          this.filteredSections = scores.sectionScores || [];
         },
         error: (err) => {
           this.error = err.message || 'Failed to load scores. The submission may not have any reviews yet.';
           this.summarizedScore = null;
+          this.filteredSections = [];
           console.error('Error loading scores:', err);
         }
       });
@@ -178,113 +177,57 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Toggle variable expansion
-   */
-  toggleVariable(variableName: string): void {
-    if (this.expandedVariables.has(variableName)) {
-      this.expandedVariables.delete(variableName);
-    } else {
-      this.expandedVariables.add(variableName);
-    }
-  }
-
-  /**
-   * Check if variable is expanded
-   */
-  isVariableExpanded(variableName: string): boolean {
-    return this.expandedVariables.has(variableName);
-  }
-
-  /**
-   * Format score to 2 decimal places
+   * Format score to 2 decimal places or show full precision
    */
   formatScore(score: number): string {
+    if (score === 0) return '0';
+    if (score < 0) return score.toString();
+    // Show more precision for very small numbers
+    if (score < 0.01) return score.toFixed(6);
     return score.toFixed(2);
   }
 
   /**
-   * Get score color based on value (traffic light system)
-   * Score interpretation (1-5 scale):
-   * - 4.0-5.0: High (Green) - Strong candidate
-   * - 3.0-3.9: Medium-High (Orange) - Promising candidate
-   * - 2.0-2.9: Medium-Low (Light Red) - Needs improvement
-   * - 1.0-1.9: Low (Red) - Not recommended
-   * - 0.0: No score/Not applicable
+   * Refresh data for current submission
    */
-  getScoreColor(score: number): string {
-    if (!score || score === 0) return 'no-score';
-    if (score >= 4.0) return 'high-score';
-    if (score >= 3.0) return 'medium-score';
-    if (score >= 2.0) return 'low-score';
-    return 'very-low-score';
+  refreshData(): void {
+    if (this.selectedSubmissionId) {
+      this.loadScores(this.selectedSubmissionId);
+    } else {
+      this.loadSubmissions();
+    }
   }
 
   /**
-   * Check if scores are available for display
+   * Submit review with updated overall score and comments
    */
-  hasScores(): boolean {
-    return this.summarizedScore !== null && 
-           this.summarizedScore.reviewCount > 0 &&
-           this.summarizedScore.sectionScores.length > 0;
-  }
-
-  /**
-   * Download scores as CSV
-   * Provides export functionality similar to R data.frame export
-   */
-  downloadCSV(): void {
-    if (!this.selectedSubmissionId) {
+  submitReview(): void {
+    if (!this.selectedSubmissionId || !this.summarizedScore) {
       this.error = 'No submission selected';
       return;
     }
 
-    if (!this.hasScores()) {
-      this.error = 'No scores available to download';
-      return;
-    }
+    // TODO: Implement actual submission to backend/Synapse
+    const reviewData = {
+      submissionId: this.selectedSubmissionId,
+      reviewedOverallScore: this.summarizedScore.reviewedOverallScore,
+      internalComments: this.summarizedScore.internalComments,
+      externalComments: this.summarizedScore.externalComments
+    };
+
+    console.log('Submitting review:', reviewData);
     
-    this.loading = true;
-    this.scoreService.downloadScoresCSV(this.selectedSubmissionId)
-      .pipe(
-        takeUntil(this.destroy$),
-        finalize(() => this.loading = false)
-      )
-      .subscribe({
-        next: (blob) => {
-          if (!blob || blob.size === 0) {
-            this.error = 'Downloaded file is empty';
-            return;
-          }
-          
-          const url = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-          const submissionName = this.summarizedScore?.submissionName || this.selectedSubmissionId;
-          
-          link.href = url;
-          link.download = `stopad_scores_${submissionName}_${timestamp}.csv`;
-          link.click();
-          
-          // Clean up
-          setTimeout(() => window.URL.revokeObjectURL(url), 100);
-        },
-        error: (err) => {
-          console.error('Error downloading CSV:', err);
-          this.error = err.message || 'Failed to download CSV. Please try again.';
-        }
-      });
+    // Show success message (temporary - replace with actual API call)
+    alert('Review submitted successfully!\n\nNote: This is a mock submission. Integration with Synapse backend is pending.');
   }
 
   /**
    * Expand all sections
    */
   expandAll(): void {
-    if (this.summarizedScore) {
-      this.summarizedScore.sectionScores.forEach(section => {
+    if (this.filteredSections) {
+      this.filteredSections.forEach(section => {
         this.expandedSections.add(section.sectionName);
-        section.variableScores.forEach(variable => {
-          this.expandedVariables.add(variable.variableName);
-        });
       });
     }
   }
@@ -294,6 +237,5 @@ export class ViewScoresComponent implements OnInit, OnDestroy {
    */
   collapseAll(): void {
     this.expandedSections.clear();
-    this.expandedVariables.clear();
   }
 }
