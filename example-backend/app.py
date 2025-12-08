@@ -1,12 +1,16 @@
 """
 STOP-AD Backend API - Python Flask Example
 This is a simple example backend for the Angular frontend.
+Loads data from CSV files to match RShiny implementation.
 """
 
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from datetime import datetime
 import math
+import csv
+import os
+from collections import defaultdict
 
 app = Flask(__name__)
 CORS(app)  # Enable CORS for Angular frontend
@@ -15,6 +19,11 @@ CORS(app)  # Enable CORS for Angular frontend
 # import synapseclient
 # syn = synapseclient.Synapse()
 # syn.login()  # Or use OAuth token
+
+# Path to data files
+DATA_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'data')
+SUB_TABLE_PATH = os.path.join(DATA_DIR, 'subTable.csv')
+SEC_TABLE_PATH = os.path.join(DATA_DIR, 'secTable.csv')
 
 
 def geometric_mean(values):
@@ -29,95 +38,93 @@ def geometric_mean(values):
     return math.exp(log_sum / len(non_zero))
 
 
-# Mock data for testing (replace with real Synapse queries)
-MOCK_SUBMISSIONS = [
-    {
-        'submissionId': '242',
-        'submissionName': 'Compound XYZ-123',
-        'submitterId': '3350396',
-        'submitterName': 'Dr. Jane Smith',
-        'submissionDate': '2024-12-01T10:30:00Z',
-        'status': 'pending_review',
-        'compoundName': 'XYZ-123',
-        'targetName': 'APP',
-        'clinicalMultiplier': 1.5
-    },
-    {
-        'submissionId': '243',
-        'submissionName': 'Compound ABC-456',
-        'submitterId': '3350397',
-        'submitterName': 'Dr. Bob Johnson',
-        'submissionDate': '2024-12-02T14:20:00Z',
-        'status': 'reviewed',
-        'compoundName': 'ABC-456',
-        'targetName': 'BACE1',
-        'clinicalMultiplier': 1.2
-    }
-]
+def load_submissions():
+    """Load submissions from subTable.csv"""
+    submissions = []
+    try:
+        with open(SUB_TABLE_PATH, 'r') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                submissions.append({
+                    'submissionId': row['form_data_id'],
+                    'submissionName': row['submission'],
+                    'submitterId': row['scorer'],
+                    'submitterName': f"Reviewer {row['scorer'][-4:]}",
+                    'submissionDate': '2024-12-01T10:30:00Z',  # Mock date
+                    'status': 'reviewed',
+                    'overallScore': float(row['overall_score']) if row['overall_score'] else 0
+                })
+    except FileNotFoundError:
+        print(f"Warning: {SUB_TABLE_PATH} not found, using empty list")
+    
+    # Deduplicate by submissionId
+    unique_submissions = {}
+    for sub in submissions:
+        if sub['submissionId'] not in unique_submissions:
+            unique_submissions[sub['submissionId']] = sub
+    
+    return list(unique_submissions.values())
 
-MOCK_SCORES = {
-    '242': {
-        'submissionId': '242',
-        'submissionName': 'Compound XYZ-123',
-        'overallScore': 3.87,
-        'reviewCount': 3,
-        'lastReviewed': '2024-12-05T16:45:00Z',
-        'clinicalMultiplier': 1.5,
-        'sectionScores': [
-            {
-                'sectionName': 'target_validation',
-                'sectionDisplayName': 'Target Validation',
-                'geometricMean': 4.12,
-                'weight': 0.3,
-                'variableScores': [
-                    {
-                        'variableName': 'genetic_evidence',
-                        'variableDisplayName': 'Genetic Evidence',
-                        'geometricMean': 4.5,
-                        'scores': [4, 5, 5],
-                        'weight': 0.4,
-                        'reviewerScores': [
-                            {'reviewerId': '3350398', 'reviewerName': 'Dr. Alice Brown', 'score': 4},
-                            {'reviewerId': '3350399', 'reviewerName': 'Dr. Charlie Davis', 'score': 5},
-                            {'reviewerId': '3350400', 'reviewerName': 'Dr. Eve Wilson', 'score': 5}
-                        ]
-                    },
-                    {
-                        'variableName': 'pathway_understanding',
-                        'variableDisplayName': 'Pathway Understanding',
-                        'geometricMean': 3.8,
-                        'scores': [3, 4, 4],
-                        'weight': 0.3,
-                        'reviewerScores': [
-                            {'reviewerId': '3350398', 'reviewerName': 'Dr. Alice Brown', 'score': 3},
-                            {'reviewerId': '3350399', 'reviewerName': 'Dr. Charlie Davis', 'score': 4},
-                            {'reviewerId': '3350400', 'reviewerName': 'Dr. Eve Wilson', 'score': 4}
-                        ]
-                    }
-                ],
-                'reviewerScores': [
-                    {'reviewerId': '3350398', 'reviewerName': 'Dr. Alice Brown', 'geometricMean': 3.9},
-                    {'reviewerId': '3350399', 'reviewerName': 'Dr. Charlie Davis', 'geometricMean': 4.2},
-                    {'reviewerId': '3350400', 'reviewerName': 'Dr. Eve Wilson', 'geometricMean': 4.3}
-                ]
-            }
-        ]
-    }
-}
+
+def load_section_scores(submission_id):
+    """Load section scores from secTable.csv for a specific submission"""
+    scores = []
+    try:
+        with open(SEC_TABLE_PATH, 'r') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if row['form_data_id'] == submission_id:
+                    score_val = float(row['score']) if row['score'] and row['score'] != '-1' else 0
+                    scores.append({
+                        'formDataId': row['form_data_id'],
+                        'submission': row['submission'],
+                        'step': row['step'],
+                        'scorer': row['scorer'],
+                        'scorerName': f"Reviewer {row['scorer'][-4:]}",  # Mock name
+                        'score': score_val,
+                        'comments': row.get('comments', ''),
+                        'species': row.get('species', 'N/A'),
+                        'gamma': 0.85  # Mock gamma value - should come from lookup table
+                    })
+    except FileNotFoundError:
+        print(f"Warning: {SEC_TABLE_PATH} not found")
+    
+    return scores
+
+
+def group_scores_by_section(scores):
+    """
+    Group individual score entries by section.
+    Steps with [N] notation are grouped together (e.g., "PK In Vivo [1]" -> "PK In Vivo")
+    """
+    sections = defaultdict(list)
+    
+    for score in scores:
+        step = score['step']
+        # Extract base section name (remove [N] if present)
+        if '[' in step:
+            section_name = step[:step.index('[')].strip()
+        else:
+            section_name = step
+        
+        sections[section_name].append(score)
+    
+    return sections
 
 
 @app.route('/api/submissions', methods=['GET'])
 def get_submissions():
     """
     Get all submissions available for scoring.
-    TODO: Replace with real Synapse query
+    Loads from subTable.csv (or Synapse in production)
     """
-    # Example Synapse query (commented out):
+    # TODO: Replace with real Synapse query in production
     # query = "SELECT * FROM syn12345678 WHERE status='pending_review'"
     # results = syn.tableQuery(query)
     # submissions = results.asDataFrame().to_dict('records')
     
-    return jsonify(MOCK_SUBMISSIONS)
+    submissions = load_submissions()
+    return jsonify(submissions)
 
 
 @app.route('/api/scores/summarized/<submission_id>', methods=['GET'])
@@ -127,15 +134,106 @@ def get_summarized_scores(submission_id):
     Implements logic from R functions:
     - pull_reviews_table()
     - calculate_submission_score()
+    
+    Returns data structured for RShiny-style table display
     """
-    if submission_id not in MOCK_SCORES:
+    # Load raw scores from secTable.csv
+    raw_scores = load_section_scores(submission_id)
+    
+    if not raw_scores:
         return jsonify({'error': 'No scores found for submission'}), 404
     
-    # TODO: Fetch real reviews from Synapse
-    # TODO: Calculate geometric means
-    # TODO: Apply clinical multiplier
+    # Group by section
+    sections_dict = group_scores_by_section(raw_scores)
     
-    return jsonify(MOCK_SCORES[submission_id])
+    # Build section scores array
+    section_scores = []
+    all_scores_for_overall = []
+    all_scorers = set()
+    
+    for section_name, score_entries in sections_dict.items():
+        # Extract all scores and scorers for this section
+        section_score_values = [s['score'] for s in score_entries if s['score'] > 0]
+        section_scorers = list(set([s['scorerName'] for s in score_entries]))
+        section_gammas = list(set([s['gamma'] for s in score_entries]))
+        
+        all_scorers.update(section_scorers)
+        all_scores_for_overall.extend(section_score_values)
+        
+        # Calculate section geometric mean
+        section_geo_mean = geometric_mean(section_score_values) if section_score_values else 0
+        
+        # Build variable scores (for expandable detail rows)
+        variable_scores = []
+        for score_entry in score_entries:
+            variable_scores.append({
+                'variableName': score_entry['step'],
+                'variableDisplayName': score_entry['step'],
+                'score': score_entry['score'],
+                'gamma': score_entry['gamma'],
+                'reviewerScore': {
+                    'reviewerId': score_entry['scorer'],
+                    'reviewerName': score_entry['scorerName'],
+                    'score': score_entry['score'],
+                    'comments': score_entry['comments'],
+                    'species': score_entry['species']
+                }
+            })
+        
+        # Check if any entries have comments
+        has_comments = any(s.get('comments') for s in score_entries)
+        
+        section_scores.append({
+            'sectionName': section_name,
+            'sectionDisplayName': section_name,
+            'geometricMean': section_geo_mean,
+            'gammaValues': section_gammas,
+            'allScorers': section_scorers,
+            'hasComments': has_comments,
+            'itemCount': len(score_entries),
+            'variableScores': variable_scores,
+            'reviewerScores': []  # Not used in RShiny-style display
+        })
+    
+    # Calculate overall score
+    overall_score = geometric_mean(all_scores_for_overall) if all_scores_for_overall else 0
+    
+    # Get submission name
+    submission_name = raw_scores[0]['submission'] if raw_scores else 'Unknown'
+    
+    # Load submission-level data
+    try:
+        with open(SUB_TABLE_PATH, 'r') as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                if row['form_data_id'] == submission_id:
+                    result = {
+                        'submissionId': submission_id,
+                        'submissionName': submission_name,
+                        'overallScore': overall_score,
+                        'reviewCount': len(all_scorers),
+                        'lastReviewed': '2024-12-05T16:45:00Z',  # Mock
+                        'sectionScores': section_scores,
+                        'reviewedOverallScore': float(row['overall_score']) if row['overall_score'] else 0,
+                        'internalComments': row.get('internal_comment', ''),
+                        'externalComments': row.get('external_comment', '')
+                    }
+                    return jsonify(result)
+    except FileNotFoundError:
+        pass
+    
+    # Return without submission-level data if not found
+    return jsonify({
+        'submissionId': submission_id,
+        'submissionName': submission_name,
+        'overallScore': overall_score,
+        'reviewCount': len(all_scorers),
+        'lastReviewed': '2024-12-05T16:45:00Z',
+        'sectionScores': section_scores,
+        'reviewedOverallScore': 0,
+        'internalComments': '',
+        'externalComments': ''
+    })
 
 
 @app.route('/api/scores/detailed/<submission_id>', methods=['GET'])
@@ -163,6 +261,27 @@ def submit_score():
     # TODO: Verify user is Certified User
     
     return jsonify(data), 201
+
+
+@app.route('/api/scores/review/<submission_id>', methods=['PUT'])
+def update_review(submission_id):
+    """Update reviewed overall score and comments for a submission"""
+    data = request.get_json()
+    
+    # TODO: Save to Synapse subTable
+    # This should update the overall_score, internal_comment, and external_comment fields
+    # in the submission table for the current reviewer
+    
+    print(f"Updating review for submission {submission_id}:")
+    print(f"  Reviewed Score: {data.get('reviewedOverallScore')}")
+    print(f"  Internal Comments: {data.get('internalComments')}")
+    print(f"  External Comments: {data.get('externalComments')}")
+    
+    return jsonify({
+        'success': True,
+        'submissionId': submission_id,
+        'message': 'Review updated successfully'
+    }), 200
 
 
 @app.route('/api/lookup-table', methods=['GET'])

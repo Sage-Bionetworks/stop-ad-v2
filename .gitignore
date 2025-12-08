@@ -43,3 +43,5 @@ Thumbs.db
 
 # Environment files (optionally uncomment if you want to gitignore env files)
 # /src/environments/environment.prod.ts
+
+data/
