@@ -1,13 +1,27 @@
 .view-scores-container {
   padding: 20px;
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 0 auto;
+}
+
+/* Top Section - Left Controls and Overall Scores */
+.top-section {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  align-items: flex-start;
+}
+
+/* Left Side Controls */
+.left-controls {
+  flex: 0 0 calc(40% - 10px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 /* Header Section */
 .header-section {
-  margin-bottom: 20px;
-  
   .section-label {
     display: block;
     font-weight: 500;
@@ -25,11 +39,19 @@
 .action-buttons-row {
   display: flex;
   gap: 10px;
-  margin-bottom: 20px;
   
   button {
     padding: 8px 16px;
   }
+}
+
+/* Overall Scores Section (moved to top right) */
+.overall-scores-section {
+  flex: 1;
+  background: white;
+  padding: 20px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  border-radius: 4px;
 }
 
 /* Search Box */
@@ -139,18 +161,10 @@
   }
 }
 
-/* Bottom Section - Overall Scores and Comments */
-.bottom-section {
-  background: white;
-  padding: 24px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-  border-radius: 4px;
-}
-
 .overall-scores-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  gap: 16px;
   
   .score-field {
     display: flex;
@@ -200,7 +214,7 @@
       font-size: 14px;
       font-family: inherit;
       resize: vertical;
-      min-height: 80px;
+      min-height: 60px;
       
       &:focus {
         outline: none;
@@ -223,6 +237,24 @@
 
 /* Responsive adjustments */
 @media (max-width: 1200px) {
+  .top-section {
+    flex-direction: column;
+  }
+  
+  .left-controls {
+    width: 100%;
+  }
+  
+  .header-section {
+    .submission-dropdown {
+      max-width: 100%;
+    }
+  }
+  
+  .overall-scores-section {
+    width: 100%;
+  }
+  
   .scores-table {
     font-size: 14px;
     

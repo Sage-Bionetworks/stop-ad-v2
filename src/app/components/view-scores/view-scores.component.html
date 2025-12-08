@@ -1,24 +1,75 @@
 <div class="view-scores-container">
-  <!-- Header Section -->
-  <div class="header-section">
-    <label class="section-label">Select submission</label>
-    <mat-form-field appearance="outline" class="submission-dropdown">
-      <mat-select 
-        [(value)]="selectedSubmissionId" 
-        (selectionChange)="onSubmissionSelect($event.value)"
-        placeholder="Select a submission">
-        <mat-option *ngFor="let submission of submissions" [value]="submission.submissionId">
-          {{ submission.submissionName }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-  </div>
+  <!-- Top Section: Left Controls and Overall Scores -->
+  <div class="top-section">
+    <!-- Left Side: Header and Buttons -->
+    <div class="left-controls">
+      <!-- Header Section -->
+      <div class="header-section">
+        <label class="section-label">Select submission</label>
+        <mat-form-field appearance="outline" class="submission-dropdown">
+          <mat-select 
+            [(value)]="selectedSubmissionId" 
+            (selectionChange)="onSubmissionSelect($event.value)"
+            placeholder="Select a submission">
+            <mat-option *ngFor="let submission of submissions" [value]="submission.submissionId">
+              {{ submission.submissionName }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
 
-  <!-- Action Buttons Row -->
-  <div class="action-buttons-row">
-    <button mat-stroked-button (click)="expandAll()">Expand All</button>
-    <button mat-stroked-button (click)="collapseAll()">Collapse All</button>
-    <button mat-stroked-button (click)="refreshData()">Refresh Data</button>
+      <!-- Action Buttons Row -->
+      <div class="action-buttons-row">
+        <button mat-stroked-button (click)="expandAll()">Expand All</button>
+        <button mat-stroked-button (click)="collapseAll()">Collapse All</button>
+        <button mat-stroked-button (click)="refreshData()">Refresh Data</button>
+      </div>
+    </div>
+
+    <!-- Overall Scores Section -->
+    <div class="overall-scores-section" *ngIf="summarizedScore && !loading">
+      <div class="overall-scores-grid">
+        <div class="score-field">
+          <label class="field-label">Calculated Overall Score</label>
+          <input 
+            type="text" 
+            class="score-input" 
+            [value]="summarizedScore.overallScore" 
+            readonly>
+        </div>
+
+        <div class="score-field">
+          <label class="field-label">Reviewed Overall Score</label>
+          <input 
+            type="number" 
+            class="score-input" 
+            [(ngModel)]="summarizedScore.reviewedOverallScore"
+            step="0.01">
+        </div>
+
+        <div class="comment-field">
+          <label class="field-label">Internal Comments (500 character limit)</label>
+          <textarea 
+            class="comment-textarea"
+            [(ngModel)]="summarizedScore.internalComments"
+            maxlength="500"
+            rows="3"></textarea>
+        </div>
+
+        <div class="comment-field">
+          <label class="field-label">External Comments (500 character limit)</label>
+          <textarea 
+            class="comment-textarea"
+            [(ngModel)]="summarizedScore.externalComments"
+            maxlength="500"
+            rows="3"></textarea>
+        </div>
+
+        <div class="submit-button-container">
+          <button mat-raised-button color="primary" (click)="submitReview()">Submit</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Loading Spinner -->
@@ -78,50 +129,5 @@
         </tr>
       </tbody>
     </table>
-  </div>
-
-  <!-- Overall Scores and Comments Section -->
-  <div class="bottom-section" *ngIf="summarizedScore && !loading">
-    <div class="overall-scores-grid">
-      <div class="score-field">
-        <label class="field-label">Calculated Overall Score</label>
-        <input 
-          type="text" 
-          class="score-input" 
-          [value]="summarizedScore.overallScore" 
-          readonly>
-      </div>
-
-      <div class="score-field">
-        <label class="field-label">Reviewed Overall Score</label>
-        <input 
-          type="number" 
-          class="score-input" 
-          [(ngModel)]="summarizedScore.reviewedOverallScore"
-          step="0.01">
-      </div>
-
-      <div class="comment-field">
-        <label class="field-label">Internal Comments (500 character limit)</label>
-        <textarea 
-          class="comment-textarea"
-          [(ngModel)]="summarizedScore.internalComments"
-          maxlength="500"
-          rows="4"></textarea>
-      </div>
-
-      <div class="comment-field">
-        <label class="field-label">External Comments (500 character limit)</label>
-        <textarea 
-          class="comment-textarea"
-          [(ngModel)]="summarizedScore.externalComments"
-          maxlength="500"
-          rows="4"></textarea>
-      </div>
-
-      <div class="submit-button-container">
-        <button mat-raised-button color="primary" (click)="submitReview()">Submit</button>
-      </div>
-    </div>
   </div>
 </div>
